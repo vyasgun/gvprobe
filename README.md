@@ -31,6 +31,30 @@ Checks that guard a specific upstream issue record the issue URL in `--json` out
 
 **Warning:** `--tags regression` includes destructive robustness probes (e.g. short frames) that can crash or deadlock older gvproxy builds. Run them against throwaway gvproxy instances.
 
+## start --config
+
+Passes a YAML config file to gvproxy with `-config`, for settings that have no command line flag, such as outbound filtering (`stack.blockAllOutbound`, `stack.outboundAllow`).
+
+```bash
+gvprobe start --config filter.yaml
+gvprobe start --backend qemu --config filter.yaml
+```
+
+```yaml
+# filter.yaml
+stack:
+  # gvproxy skips its built-in defaults when given a config file, including
+  # the static lease that pins gvprobe's guest MAC to 192.168.127.2.
+  dhcpStaticLeases:
+    192.168.127.2: "5a:94:ef:e4:0c:ee"
+  outboundAllow:
+    - "^example\\.com$"
+```
+
+gvprobe still passes its datapath socket, services endpoint (`tcp://0.0.0.0:5555`), PID file and log file as flags, and those override the file, so don't set `interfaces`, `services`, `pid-file` or `log-file` in it. `start` waits until gvproxy's services API answers. If gvproxy exits instead, for example on an invalid config file, it reports gvproxy's error; errors gvproxy hits before opening its log are kept in `~/.gvprobe/gvproxy.stderr`.
+
+Requires a gvproxy that supports `-config` (all recent versions).
+
 ## trace dhcp
 
 Sends DHCP Discover packet(s). Supports custom MAC and multiple requests.

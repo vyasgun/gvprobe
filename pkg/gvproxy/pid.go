@@ -5,7 +5,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/shirou/gopsutil/process"
 	"github.com/vyasgun/gvprobe/pkg/constants"
@@ -23,19 +22,6 @@ func readPIDFromFile() (int, error) {
 		return 0, errInvalidPIDFile
 	}
 	return pid, nil
-}
-
-// WaitForRunning polls after exec until the deadline; gvproxy can exit
-// quickly on bind errors.
-func WaitForRunning(pid int, timeout time.Duration) bool {
-	deadline := time.Now().Add(timeout)
-	for time.Now().Before(deadline) {
-		if runningGvproxyByPID(pid) {
-			return true
-		}
-		time.Sleep(50 * time.Millisecond)
-	}
-	return runningGvproxyByPID(pid)
 }
 
 // runningGvproxyByPID reports whether pid refers to a live process named "gvproxy".

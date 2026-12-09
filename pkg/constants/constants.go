@@ -12,6 +12,9 @@ var (
 
 	GvproxyPidFile = filepath.Join(GvprobeConfigDir, "gvproxy.pid")
 	GvproxyLogFile = filepath.Join(GvprobeConfigDir, "gvproxy.log")
+	// GvproxyStderrFile catches what gvproxy prints before it opens its log
+	// file, such as config file errors.
+	GvproxyStderrFile = filepath.Join(GvprobeConfigDir, "gvproxy.stderr")
 
 	VfkitSocket      = filepath.Join(GvprobeConfigDir, "vfkit.sock")
 	VfkitLocalSocket = filepath.Join(GvprobeConfigDir, "vfkit-local.sock")
